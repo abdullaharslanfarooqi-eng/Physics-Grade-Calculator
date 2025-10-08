@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arslan's Physics Grade Calculator</title>
+<style>
+:root {
+  --bg:#071218; --bg2:#0a1f28; --panel:#0d2a33; --ink:#e6f3f5; --muted:#9cc2c9;
+  --accent:#00c2a8; --ring:rgba(0,194,168,.35); --line:rgba(255,255,255,.10); --gold:#ffd166;
+  --c-excellent:#2ef2c2; --c-vgood:#31d0ff; --c-good:#00b7ff;
+  --c-improve:#ffe066; --c-practice:#ff9f43; --c-learning:#ff6fa8;
+  --c-minimum:#ff6b6b; --c-below:#ff3b3b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 800px at 20% 10%, #0f2e3a 0%, transparent 60%), linear-gradient(140deg,var(--bg),var(--bg2));color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",sans-serif;padding:20px}
+.wrap{max-width:980px;margin:0 auto}
+header{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px}
+h1{
+  margin:0;text-align:center;font-size:clamp(26px,4.2vw,40px);letter-spacing:.4px;
+  text-shadow:0 0 10px rgba(0,194,168,.45),0 0 26px rgba(0,194,168,.35),0 0 46px rgba(0,194,168,.25);
+}
+.scale{font-size:13px;text-align:center;color:#bdf3ea;margin:8px 0 12px 0;text-shadow:0 0 6px rgba(0,194,168,.28)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0;justify-content:center}
+.tab{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#071b23;color:var(--ink);cursor:pointer}
+.tab.active{border-color:var(--accent);box-shadow:0 0 0 6px var(--ring)}
+.card{background:linear-gradient(180deg,#0c1f28 0%, #0a1820 100%);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);margin-top:8px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input[type="number"], input[type="text"]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#071b23;color:var(--ink);outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 6px var(--ring)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+.col-12{grid-column:span 12}
+.col-6{grid-column:span 12}
+.col-4{grid-column:span 12}
+@media(min-width:760px){.col-6{grid-column:span 6}.col-4{grid-column:span 4}}
+.hr{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{border:none;border-radius:12px;padding:12px 14px;background:var(--accent);color:#05333f;cursor:pointer;font-weight:700}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.sectionTitle{font-weight:700;margin:6px 0 2px 0;text-align:center}
+.centerbox{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0}
+.kpi{font-size:44px;font-weight:800;letter-spacing:.5px}
+.kpi.small{font-size:36px}
+.percent{font-size:20px;color:var(--muted);margin-bottom:4px}
+.desc{font-size:15px;font-weight:700;margin-top:6px}
+.excellent{color:var(--c-excellent)}
+.vgood{color:var(--c-vgood)}
+.good{color:var(--c-good)}
+.improve{color:var(--c-improve)}
+.practice{color:var(--c-practice)}
+.learning{color:var(--c-learning)}
+.minimum{color:var(--c-minimum)}
+.below{color:var(--c-below)}
+.hint{font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Arslan's Physics Grade Calculator</h1>
+    </header>
+
+    <div class="scale">
+      80% = Grade 4.0, 75% = Grade 3.5, 70% = Grade 3.0, 65% = Grade 2.5, 60% = Grade 2.0, 55% = Grade 1.5, 50% = Grade 1.0, below 50% = Grade 0
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="single">Individual Task</button>
+      <button class="tab" data-tab="before">Before midterm</button>
+      <button class="tab" data-tab="after">After midterm</button>
+      <button class="tab" data-tab="full">Full semester</button>
+    </div>
+
+    <!-- Individual Task -->
+    <section id="single" class="card">
+      <div class="grid">
+        <div class="col-6">
+          <label>Task name</label>
+          <input id="s_name" type="text" placeholder="Example Unit Test 1 (Total points 10)">
+        </div>
+        <div class="col-3">
+          <label>Your Score</label>
+          <input id="s_obt" type="number" min="0" step="0.1" placeholder="0">
+        </div>
+        <div class="col-3">
+          <label>Total score</label>
+          <input id="s_tot" type="number" min="1" step="0.1" placeholder="Enter total">
+        </div>
+
+        <div class="col-12"><div class="hr"></div></div>
+        <div class="col-12 centerbox">
+          <div class="percent" id="s_pct">0%</div>
+          <div class="kpi small" id="s_gpa">0.0</div>
+          <div id="s_desc" class="desc below">Below 50 percent</div>
+        </div>
+        <div class="col-12">
+          <div class="hr"></div>
+          <div class="row">
+            <button class="ghost" id="s_clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before midterm -->
+    <section id="before" class="card" style="display:none">
+      <div class="grid">
+        <div class="col-6">
+          <label>Student name</label>
+          <input id="name_b" type="text" placeholder="Type your name">
+        </div>
+        <div class="col-6">
+          <label>Weights before midterm</label>
+          <input value="UT1 (Total points 10)  UT2 (Total points 10)  Video (Total points 5)  Behavior (Total points 5)  Midterm (Total points 20)" disabled>
+        </div>
+
+        <div class="col-6">
+          <label>Unit Test 1 (Total points 10)</label>
+          <input id="b_ut1" type="number" min="0" max="10" step="0.1" placeholder="0 to 10">
+        </div>
+        <div class="col-6">
+          <label>Unit Test 2 (Total points 10)</label>
+          <input id="b_ut2" type="number" min="0" max="10" step="0.1" placeholder="0 to 10">
+        </div>
+
+        <div class="col-6">
+          <label>Video (Total points 5)</label>
+          <input id="b_vid" type="number" min="0" max="5" step="0.1" placeholder="0 to 5">
+        </div>
+        <div class="col-6">
+          <label>Behavior (Total points 5)</label>
+          <input id="b_beh" type="number" min="0" max="5" step="0.1" placeholder="0 to 5">
+        </div>
+
+        <div class="col-6">
+          <label>Midterm exam (Total points 20)</label>
+          <input id="b_mid" type="number" min="0" max="20" step="0.1" placeholder="0 to 20">
+        </div>
+        <div class="col-6">
+          <label>Total before midterm 50</label>
+          <input id="b_total" type="text" disabled>
+        </div>
+
+        <div class="col-12"><div class="hr"></div></div>
+        <div class="col-12 centerbox">
+          <div class="percent" id="b_pct">0%</div>
+          <div class="kpi small" id="b_gpa">0.0</div>
+          <div id="b_desc" class="desc below">Below 50 percent</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- After midterm -->
+    <section id="after" class="card" style="display:none">
+      <div class="grid">
+        <div class="col-6">
+          <label>Student name</label>
+          <input id="name_a" type="text" placeholder="Type your name">
+        </div>
+        <div class="col-6">
+          <label>Weights after midterm</label>
+          <input value="UT3 (Total points 10, counts 5)  UT4 (Total points 10, counts 5)  Video (Total points 5)  Behavior (Total points 5)  Final Exam (Total points 30)" disabled>
+        </div>
+
+        <div class="col-6">
+          <label>Unit Test 3 (Total points 10)</label>
+          <input id="a_ut3_raw" type="number" min="0" max="10" step="0.1" placeholder="0 to 10">
+        </div>
+        <div class="col-6">
+          <label>Unit Test 4 (Total points 10)</label>
+          <input id="a_ut4_raw" type="number" min="0" max="10" step="0.1" placeholder="0 to 10">
+        </div>
+
+        <div class="col-6">
+          <label>Video (Total points 5)</label>
+          <input id="a_vid" type="number" min="0" max="5" step="0.1" placeholder="0 to 5">
+        </div>
+        <div class="col-6">
+          <label>Behavior (Total points 5)</label>
+          <input id="a_beh" type="number" min="0" max="5" step="0.1" placeholder="0 to 5">
+        </div>
+
+        <div class="col-6">
+          <label>Final exam (Total points 30)</label>
+          <input id="a_fin" type="number" min="0" max="30" step="0.1" placeholder="0 to 30">
+        </div>
+        <div class="col-6">
+          <label>Total after midterm 50</label>
+          <input id="a_total" type="text" disabled>
+        </div>
+
+        <div class="col-12"><div class="hr"></div></div>
+        <div class="col-12 centerbox">
+          <div class="percent" id="a_pct">0%</div>
+          <div class="kpi small" id="a_gpa">0.0</div>
+          <div id="a_desc" class="desc below">Below 50 percent</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full semester manual with raw scores out of 50 -->
+    <section id="full" class="card" style="display:none">
+      <div class="grid">
+        <div class="col-6">
+          <label>Student name</label>
+          <input id="name_f" type="text" placeholder="Type your name">
+        </div>
+        <div class="col-6">
+          <label>Components summary</label>
+          <input value="Before midterm (Total points 50)  After midterm (Total points 50)" disabled>
+        </div>
+
+        <div class="col-6">
+          <label>Before midterm (Total points 50)</label>
+          <input id="f_bscore" type="number" min="0" max="50" step="0.1" placeholder="Enter score 0 to 50">
+        </div>
+        <div class="col-6">
+          <label>After midterm (Total points 50)</label>
+          <input id="f_ascore" type="number" min="0" max="50" step="0.1" placeholder="Enter score 0 to 50">
+        </div>
+
+        <div class="col-6">
+          <label>Semester total 100</label>
+          <input id="f_total" type="text" disabled>
+        </div>
+
+        <div class="col-12"><div class="hr"></div></div>
+        <div class="col-12 centerbox">
+          <div class="percent" id="f_pct">0%</div>
+          <div class="kpi small" id="f_gpa">0.0</div>
+          <div id="f_desc" class="desc below">Below 50 percent</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="row">
+        <button class="ghost" id="clearAll">Clear all</button>
+        <button id="saveAll">Save to this device</button>
+      </div>
+      
+    </div>
+  </div>
+
+  <script>
+    function toGPA(p){
+      if(p >= 80) return 4.0;
+      if(p >= 75) return 3.5;
+      if(p >= 70) return 3.0;
+      if(p >= 65) return 2.5;
+      if(p >= 60) return 2.0;
+      if(p >= 55) return 1.5;
+      if(p >= 50) return 1.0;
+      return 0.0;
+    }
+    function getDesc(p){
+      if(p >= 80) return ["Excellent work","excellent"];
+      if(p >= 75) return ["Very good effort","vgood"];
+      if(p >= 70) return ["Good progress","good"];
+      if(p >= 65) return ["Needs improvement","improve"];
+      if(p >= 60) return ["Keep practicing","practice"];
+      if(p >= 55) return ["Continue learning","learning"];
+      if(p >= 50) return ["Meets minimum","minimum"];
+      return ["Below 50 percent","below"];
+    }
+    function pct(num,den){ if(den<=0) return 0; return Math.max(0, Math.min(100, (num/den)*100)); }
+    const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+
+    // Tabs
+    const tabs = document.querySelectorAll(".tab");
+    const sections = {
+      single:document.getElementById("single"),
+      before:document.getElementById("before"),
+      after:document.getElementById("after"),
+      full:document.getElementById("full")
+    };
+    tabs.forEach(t=>t.addEventListener("click", ()=>{
+      tabs.forEach(x=>x.classList.remove("active"));
+      t.classList.add("active");
+      const id = t.dataset.tab;
+      Object.keys(sections).forEach(k=> sections[k].style.display = (k===id?"block":"none"));
+    }));
+
+    function renderCenter(prefix, p){
+      document.getElementById(prefix+"_pct").textContent = p.toFixed(1) + "%";
+      document.getElementById(prefix+"_gpa").textContent = toGPA(p).toFixed(1);
+      const [text, cls] = getDesc(p);
+      const el = document.getElementById(prefix+"_desc");
+      el.textContent = text;
+      el.className = "desc " + cls;
+    }
+
+    // Individual Task
+    const s_obt = document.getElementById("s_obt");
+    const s_tot = document.getElementById("s_tot");
+    function calcSingle(){
+      const sc = Number(s_obt.value)||0;
+      const mx = Number(s_tot.value)||0;
+      const p = pct(sc,mx);
+      renderCenter("s", p);
+      persist();
+    }
+    [s_obt,s_tot].forEach(i=> i.addEventListener("input", calcSingle));
+    document.getElementById("s_clear").addEventListener("click", ()=>{
+      document.getElementById("s_name").value="";
+      s_obt.value=""; s_tot.value="";
+      calcSingle();
+    });
+
+    // Before midterm
+    const b_ut1 = document.getElementById("b_ut1");
+    const b_ut2 = document.getElementById("b_ut2");
+    const b_vid = document.getElementById("b_vid");
+    const b_beh = document.getElementById("b_beh");
+    const b_mid = document.getElementById("b_mid");
+    function calcBefore(){
+      const ut1 = clamp(Number(b_ut1.value)||0,0,10);
+      const ut2 = clamp(Number(b_ut2.value)||0,0,10);
+      const vid = clamp(Number(b_vid.value)||0,0,5);
+      const beh = clamp(Number(b_beh.value)||0,0,5);
+      const mid = clamp(Number(b_mid.value)||0,0,20);
+      const total = ut1 + ut2 + vid + beh + mid; // max 50
+      document.getElementById("b_total").value = total.toFixed(1);
+      const p = pct(total, 50);
+      document.getElementById("b_pct").textContent = p.toFixed(1) + "%";
+      document.getElementById("b_gpa").textContent = toGPA(p).toFixed(1);
+      const [tcls, ccls] = getDesc(p);
+      const el = document.getElementById("b_desc");
+      el.textContent = tcls; el.className = "desc " + ccls;
+      persist();
+    }
+    [b_ut1,b_ut2,b_vid,b_beh,b_mid].forEach(el=> el.addEventListener("input", calcBefore));
+
+    // After midterm with scaling for UT3 and UT4
+    const a_ut3_raw = document.getElementById("a_ut3_raw");
+    const a_ut4_raw = document.getElementById("a_ut4_raw");
+    const a_vid = document.getElementById("a_vid");
+    const a_beh = document.getElementById("a_beh");
+    const a_fin = document.getElementById("a_fin");
+    function calcAfter(){
+      const ut3_scaled = clamp(Number(a_ut3_raw.value)||0,0,10) * 0.5; // counts 5
+      const ut4_scaled = clamp(Number(a_ut4_raw.value)||0,0,10) * 0.5; // counts 5
+      const vid2 = clamp(Number(a_vid.value)||0,0,5);
+      const beh2 = clamp(Number(a_beh.value)||0,0,5);
+      const fin = clamp(Number(a_fin.value)||0,0,30);
+      const total = ut3_scaled + ut4_scaled + vid2 + beh2 + fin; // max 50
+      document.getElementById("a_total").value = total.toFixed(1);
+      const p = pct(total, 50);
+      document.getElementById("a_pct").textContent = p.toFixed(1) + "%";
+      document.getElementById("a_gpa").textContent = toGPA(p).toFixed(1);
+      const [tcls, ccls] = getDesc(p);
+      const el = document.getElementById("a_desc");
+      el.textContent = tcls; el.className = "desc " + ccls;
+      persist();
+    }
+    [a_ut3_raw,a_ut4_raw,a_vid,a_beh,a_fin].forEach(el=> el.addEventListener("input", calcAfter));
+
+    // Full semester with raw scores out of 50
+    const f_bscore = document.getElementById("f_bscore");
+    const f_ascore = document.getElementById("f_ascore");
+    function calcFull(){
+      const bs = clamp(Number(f_bscore.value)||0,0,50);
+      const as = clamp(Number(f_ascore.value)||0,0,50);
+      const total = bs + as; // out of 100
+      document.getElementById("f_total").value = total.toFixed(1);
+      const p = pct(total, 100);
+      document.getElementById("f_pct").textContent = p.toFixed(1) + "%";
+      document.getElementById("f_gpa").textContent = toGPA(p).toFixed(1);
+      const [text, cls] = getDesc(p);
+      const el = document.getElementById("f_desc");
+      el.textContent = text; el.className = "desc " + cls;
+      persist();
+    }
+    [f_bscore, f_ascore].forEach(el=> el.addEventListener("input", calcFull));
+
+    // Save and restore
+    function persist(){
+      const data = {};
+      ["s_name","s_obt","s_tot","name_b","b_ut1","b_ut2","b_vid","b_beh","b_mid","name_a","a_ut3_raw","a_ut4_raw","a_vid","a_beh","a_fin","name_f","f_bscore","f_ascore"]
+      .forEach(id => { const el = document.getElementById(id); if(el) data[id] = el.value; });
+      localStorage.setItem("arslanPhysicsV18_fullRaw", JSON.stringify(data));
+    }
+    function restore(){
+      const raw = localStorage.getItem("arslanPhysicsV18_fullRaw");
+      if(!raw) return;
+      try{
+        const d = JSON.parse(raw);
+        Object.keys(d).forEach(k=>{
+          const el = document.getElementById(k);
+          if(el) el.value = d[k];
+        });
+        calcSingle(); calcBefore(); calcAfter(); calcFull();
+      }catch(e){}
+    }
+    document.getElementById("saveAll").addEventListener("click", persist);
+    document.getElementById("clearAll").addEventListener("click", ()=>{
+      localStorage.removeItem("arslanPhysicsV18_fullRaw");
+      document.querySelectorAll("input[type='number'], input[type='text']").forEach(el=>{
+        if(!el.disabled) el.value="";
+      });
+      calcSingle(); calcBefore(); calcAfter(); calcFull();
+    });
+
+    // Init
+    restore();
+    calcSingle(); calcBefore(); calcAfter(); calcFull();
+  </script>
+</body>
+</html>
